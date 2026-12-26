@@ -1,0 +1,99 @@
+.dish-item-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 16px;
+  gap: 16px;
+}
+
+.veg-border {
+  border: 1px solid #00923f;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.non-veg-border {
+  border-color: #92282a;
+}
+
+.veg-round {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #00923f;
+}
+
+.non-veg-round {
+  background-color: #92282a;
+}
+
+.dish-details-container {
+  flex: 1;
+}
+
+.dish-name {
+  font-size: 18px;
+  margin: 0 0 6px 0;
+}
+
+.dish-currency-price {
+  font-weight: 600;
+  margin: 0 0 6px 0;
+}
+
+.dish-description {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 12px 0;
+}
+
+.controller-container {
+  display: inline-flex;
+  align-items: center;
+  background-color: #00923f;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 4px 12px;
+  gap: 12px;
+}
+
+.button {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.quantity {
+  margin: 0;
+  font-weight: bold;
+}
+
+.not-availability-text {
+  color: #d9534f;
+  font-size: 14px;
+}
+
+.addon-availability-text {
+  color: #4f46e5;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.dish-calories {
+  color: #f59e0b;
+  font-weight: 600;
+  align-self: center;
+}
+
+.dish-image {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+}
