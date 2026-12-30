@@ -1,145 +1,84 @@
-import {useState, useEffect} from 'react'
-import Header from './components/Header'
-import DishItem from './components/DishItem'
+import {useState} from 'react'
+import {Switch, Route, Redirect} from 'react-router-dom'
+
+import Home from './components/Home'
+import Login from './components/Login'
+import Cart from './components/Cart'
+import NotFound from './components/NotFound'
+
+import ProtectedRoute from './components/ProtectedRoute'
+import CartContext from './context/CartContext'
+
 import './App.css'
 
-const dishesApiUrl =
-  'https://apis2.ccbp.in/restaurant-app/restaurant-menu-list-details'
-
+// write your code here
 const App = () => {
-  const [isLoading, setIsLoading] = useState(true)
-  const [response, setResponse] = useState([])
-  const [activeCategoryId, setActiveCategoryId] = useState('')
-  const [cartItems, setCartItems] = useState([])
+  const [cartList, setCartList] = useState([])
   const [restaurantName, setRestaurantName] = useState('')
 
-  const addItemToCart = dish => {
-    const isAlreadyExists = cartItems.find(item => item.dishId === dish.dishId)
+  const addCartItem = dish => {
+    const isAlreadyExists = cartList.find(item => item.dishId === dish.dishId)
+
     if (!isAlreadyExists) {
-      const newDish = {...dish, quantity: 1}
-      setCartItems(prev => [...prev, newDish])
+      setCartList(prev => [...prev, dish])
     } else {
-      setCartItems(prev =>
+      setCartList(prev =>
         prev.map(item =>
           item.dishId === dish.dishId
-            ? {...item, quantity: item.quantity + 1}
+            ? {...item, quantity: item.quantity + dish.quantity}
             : item,
         ),
       )
     }
   }
 
-  const removeItemFromCart = dish => {
-    const isAlreadyExists = cartItems.find(item => item.dishId === dish.dishId)
-    if (isAlreadyExists) {
-      setCartItems(prev =>
-        prev
-          .map(item =>
-            item.dishId === dish.dishId
-              ? {...item, quantity: item.quantity - 1}
-              : item,
-          )
-          .filter(item => item.quantity > 0),
-      )
-    }
+  const removeCartItem = dishId => {
+    setCartList(prevState => prevState.filter(item => item.dishId !== dishId))
   }
 
-  const getUpdatedData = tableMenuList =>
-    tableMenuList.map(eachMenu => ({
-      menuCategory: eachMenu.menu_category,
-      menuCategoryId: eachMenu.menu_category_id,
-      menuCategoryImage: eachMenu.menu_category_image,
-      categoryDishes: eachMenu.category_dishes.map(eachDish => ({
-        dishId: eachDish.dish_id,
-        dishName: eachDish.dish_name,
-        dishPrice: eachDish.dish_price,
-        dishImage: eachDish.dish_image,
-        dishCurrency: eachDish.dish_currency,
-        dishCalories: eachDish.dish_calories,
-        dishDescription: eachDish.dish_description,
-        dishAvailability: eachDish.dish_Availability,
-        dishType: eachDish.dish_Type,
-        addonCat: eachDish.addonCat,
-      })),
-    }))
+  const removeAllCartItems = () => setCartList([])
 
-  useEffect(() => {
-    const fetchRestaurantApi = async () => {
-      const apiResponse = await fetch(dishesApiUrl)
-      const data = await apiResponse.json()
-      const restaurantData = Array.isArray(data) ? data[0] : data
-      const updatedData = getUpdatedData(restaurantData.table_menu_list)
-      setRestaurantName(restaurantData.restaurant_name)
-      setResponse(updatedData)
-      if (updatedData.length > 0) {
-        setActiveCategoryId(updatedData[0].menuCategoryId)
-      }
-      setIsLoading(false)
-    }
-
-    fetchRestaurantApi()
-  }, [])
-
-  const onUpdateActiveCategoryIdx = menuCategoryId =>
-    setActiveCategoryId(menuCategoryId)
-
-  const renderTabMenuList = () =>
-    response.map(eachCategory => {
-      const onClickHandler = () =>
-        onUpdateActiveCategoryIdx(eachCategory.menuCategoryId)
-
-      return (
-        <li
-          className={`each-tab-item ${
-            eachCategory.menuCategoryId === activeCategoryId
-              ? 'active-tab-item'
-              : ''
-          }`}
-          key={eachCategory.menuCategoryId}
-          onClick={onClickHandler}
-        >
-          <button type="button" className="tab-category-button">
-            {eachCategory.menuCategory}
-          </button>
-        </li>
-      )
-    })
-
-  const renderDishes = () => {
-    const activeCategory = response.find(
-      eachCategory => eachCategory.menuCategoryId === activeCategoryId,
-    )
-    const categoryDishes = activeCategory ? activeCategory.categoryDishes : []
-
-    return (
-      <ul className="dishes-list-container">
-        {categoryDishes.map(eachDish => (
-          <DishItem
-            key={eachDish.dishId}
-            dishDetails={eachDish}
-            cartItems={cartItems}
-            addItemToCart={addItemToCart}
-            removeItemFromCart={removeItemFromCart}
-          />
-        ))}
-      </ul>
+  const incrementCartItemQuantity = dishId => {
+    setCartList(prevState =>
+      prevState.map(item =>
+        item.dishId === dishId ? {...item, quantity: item.quantity + 1} : item,
+      ),
     )
   }
 
-  const renderSpinner = () => (
-    <div className="spinner-container">
-      <div className="spinner-border" role="status" />
-    </div>
-  )
+  const decrementCartItemQuantity = dishId => {
+    setCartList(prevState =>
+      prevState
+        .map(item =>
+          item.dishId === dishId
+            ? {...item, quantity: item.quantity - 1}
+            : item,
+        )
+        .filter(item => item.quantity > 0),
+    )
+  }
 
-  return isLoading ? (
-    renderSpinner()
-  ) : (
-    <div className="home-background">
-      <Header cartItems={cartItems} restaurantName={restaurantName} />
-      <ul className="tab-container">{renderTabMenuList()}</ul>
-      {renderDishes()}
-    </div>
+  return (
+    <CartContext.Provider
+      value={{
+        cartList,
+        addCartItem,
+        removeCartItem,
+        incrementCartItemQuantity,
+        decrementCartItemQuantity,
+        removeAllCartItems,
+        restaurantName,
+        setRestaurantName,
+      }}
+    >
+      <Switch>
+        <Route exact path="/login" component={Login} />
+        <ProtectedRoute exact path="/" component={Home} />
+        <ProtectedRoute exact path="/cart" component={Cart} />
+        <Route exact path="/not-found" component={NotFound} />
+        <Redirect to="/not-found" />
+      </Switch>
+    </CartContext.Provider>
   )
 }
 
